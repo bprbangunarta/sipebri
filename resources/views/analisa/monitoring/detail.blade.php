@@ -146,11 +146,24 @@
                                                 @endif
                                             </td>
                                             <td class="text-center">
+                                                {{-- 
                                                 @if (in_array($item->deviasi, ['NOTIF EXPIRED', 'REGISTRATION EXPIRED']))
                                                     <b class="text-red">{{ $item->deviasi }}</b>
                                                 @else
                                                     {{ $item->deviasi }}
                                                 @endif
+                                                --}}
+
+                                                @php
+                                                    $deviasi = $item->deviasi ?? '-';
+                                                @endphp
+
+                                                @if (in_array($deviasi, ['NOTIF EXPIRED', 'REGISTRATION EXPIRED']))
+                                                    <b class="text-red">{{ $deviasi }}</b>
+                                                @else
+                                                    {{ $deviasi }}
+                                                @endif
+
                                                 {{-- @if ($item->status == 'Ditolak' || $item->status == 'Dibatalkan')
                                                     @php
                                                         $hari =
