@@ -34,7 +34,7 @@ $(document).ready(function () {
                     $("<option>", {
                         value: hasil.kantor_kode,
                         text: hasil.nama_kantor,
-                    }).prop("selected", true)
+                    }).prop("selected", true),
                 );
 
                 //Status
@@ -43,26 +43,26 @@ $(document).ready(function () {
                         $("<option>", {
                             value: 0,
                             text: "Tidak Aktif",
-                        }).prop("selected", true)
+                        }).prop("selected", true),
                     );
                     $("#is_actives").append(
                         $("<option>", {
                             value: 1,
                             text: "Aktif",
-                        })
+                        }),
                     );
                 } else if (status == 1) {
                     $("#is_actives").append(
                         $("<option>", {
                             value: 1,
                             text: "Aktif",
-                        }).prop("selected", true)
+                        }).prop("selected", true),
                     );
                     $("#is_actives").append(
                         $("<option>", {
                             value: 0,
                             text: "Tidak Aktif",
-                        })
+                        }),
                     );
                 }
             },
@@ -92,7 +92,8 @@ $(document).ready(function () {
                 var hasil = data[0];
                 var id = hasil.id;
                 var name = hasil.name;
-                var kode = hasil.code_user;
+                // var kode = hasil.code_user;
+                var kode = hasil.id;
                 var nmrole = data.nama_roles;
                 var dtrole = data.kode_roles;
 
@@ -105,7 +106,7 @@ $(document).ready(function () {
                     $("<option>", {
                         value: dtrole,
                         text: nmrole,
-                    }).prop("selected", true)
+                    }).prop("selected", true),
                 );
 
                 var role = response[1];
@@ -115,7 +116,7 @@ $(document).ready(function () {
                             $("<option>", {
                                 value: item.id,
                                 text: item.name,
-                            })
+                            }),
                         );
                     }
                 });
@@ -125,7 +126,7 @@ $(document).ready(function () {
                         $("<option>", {
                             value: "-",
                             text: "--Pilih Role--",
-                        })
+                        }),
                     );
                 }
             },

@@ -52,7 +52,7 @@
                                     <td>{{ $data->email }}</td>
                                     <td>{{ $data->username }}</td>
 
-                                    <td class="text-center">{{ $data->code_user }}</td>
+                                    <td class="text-center">{{ $data->usercode ?? '-' }}</td>
                                     <td class="text-center">{{ $data->kode_surveyor }}</td>
                                     <td class="text-center">{{ $data->kantor_kode }}</td>
 
@@ -79,7 +79,7 @@
 
                                         &nbsp;
                                         <a data-toggle="modal" data-target="#modal-akses"
-                                            data-id="{{ $data->code_user }}" class="btn-circle btn-sm btn-success"
+                                            data-id="{{ $data->model_id }}" class="btn-circle btn-sm btn-success"
                                             title="Role" style="cursor: pointer;">
                                             <i class="fa fa-user"></i>
                                         </a>

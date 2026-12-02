@@ -17,7 +17,7 @@ class HakAksesController extends Controller
 
     public function editakses($akses)
     {
-        $data = User::where('code_user', $akses)->get();
+        $data = User::where('code_user', $akses)->orWhere('id', $akses)->get();
 
         //Cari id user ada atau tidak di model_has_roles
         $akses = DB::table('model_has_roles')->where('model_id', $data[0]->id)->first();

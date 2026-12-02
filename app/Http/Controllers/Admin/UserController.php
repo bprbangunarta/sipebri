@@ -27,6 +27,7 @@ class UserController extends Controller
             'roles.name AS position',
             'nama_kantor',
             'code_user',
+            'users.code_user AS usercode',
             'kantor_kode',
             'kode_surveyor',
             'is_active'
@@ -43,6 +44,10 @@ class UserController extends Controller
         }
 
         $users = $query->paginate(10);
+        foreach ($users as $user) {
+            $user->usercode  = $user->usercode ?: '-';
+            $user->code_user = $user->code_user ?: $user->model_id;
+        }
 
         $roles     = DB::table('roles')->get();
         $kantor   = DB::table('data_kantor')->get();
@@ -78,7 +83,7 @@ class UserController extends Controller
 
     public function edit($user)
     {
-        $data = User::where('code_user', $user)->get();
+        $data = User::where('code_user', $user)->orWhere('id', $user)->get();
         $kntr = Kantor::where('kode_kantor', $data[0]->kantor_kode)->get();
         $data[0]['nama_kantor'] = $kntr[0]->nama_kantor;
 
@@ -92,7 +97,7 @@ class UserController extends Controller
             'name' => 'required',
             'email' => 'required|email',
             'username' => 'required',
-            'code_user' => 'required',
+            'code_user' => 'nullable',
             'kode_surveyor' => '',
             'kode_kolektor' => '',
             'kantor_kode' => 'required',
@@ -104,7 +109,7 @@ class UserController extends Controller
         $cek['name'] = strtoupper($cek['name']); //kapital
 
         if ($cek) {
-            $data = User::where('code_user', $request->code_user)->get();
+            $data = User::where('code_user', $request->code_user)->orWhere('email', $request->email)->get();
             User::where('id', $data[0]->id)
                 ->update($cek);
             return redirect()->back()->with('success', 'Data berhasil diupdate');
@@ -115,7 +120,7 @@ class UserController extends Controller
 
     public function destroy($user)
     {
-        $data = User::where('code_user', $user)->get();
+        $data = User::where('code_user', $user)->orWhere('id', $user)->get();
         if ($data) {
             User::destroy($data[0]->id);
             return redirect()->back()->with('success', 'Data berhasil dihapus');
