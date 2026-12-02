@@ -224,7 +224,7 @@ Route::middleware('auth')->group(function () {
                 Route::get('/pengajuan', 'index')->name('pengajuan.index');
             });
 
-            Route::group(['middleware' => ['role:Head Teller|Kabag Operasional']], function () {
+            Route::group(['middleware' => ['role:Head Teller|Kabag Operasional|Kepala Kantor Kas']], function () {
                 Route::get('/otor/pengajuan', 'otorisasi')->name('otor.pengajuan');
             });
 
