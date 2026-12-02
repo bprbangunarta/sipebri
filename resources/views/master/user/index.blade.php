@@ -46,9 +46,6 @@
                                 $no = 1;
                                 @endphp
                                 @forelse ($users as $data)
-                                @php
-                                $data->code_user = $data->code_user ?? $data->model_id;
-                                @endphp
                                 <tr>
                                     <td class="text-center">{{ $loop->iteration }}</td>
                                     <td class="text-uppercase">{{ $data->name }}</td>
@@ -75,14 +72,14 @@
                                     </td>
                                     <td class="text-center">
                                         <a data-toggle="modal" data-target="#modal-edit"
-                                            data-id="{{ $data->code_user }}" class="btn-circle btn-sm btn-warning"
+                                            data-id="{{ $data->code_user ?? $data->model_id }}" class="btn-circle btn-sm btn-warning"
                                             title="Edit User" style="cursor: pointer;">
                                             <i class="fa fa-edit"></i>
                                         </a>
 
                                         &nbsp;
                                         <a data-toggle="modal" data-target="#modal-akses"
-                                            data-id="{{ $data->code_user }}" class="btn-circle btn-sm btn-success"
+                                            data-id="{{ $data->code_user ?? $data->model_id }}" class="btn-circle btn-sm btn-success"
                                             title="Role" style="cursor: pointer;">
                                             <i class="fa fa-user"></i>
                                         </a>
