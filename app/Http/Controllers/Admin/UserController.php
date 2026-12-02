@@ -47,6 +47,7 @@ class UserController extends Controller
         }
 
         $users = $query->paginate(10);
+        dd($users);
 
         $roles     = DB::table('roles')->get();
         $kantor   = DB::table('data_kantor')->get();
