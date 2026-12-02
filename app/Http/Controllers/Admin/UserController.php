@@ -42,12 +42,7 @@ class UserController extends Controller
                 ->orWhere('data_kantor.nama_kantor', 'like', '%' . $request->name . '%');
         }
 
-        foreach ($query as $data) {
-            $data->code_user = $data->code_user ?? $data->model_id;
-        }
-
         $users = $query->paginate(10);
-        dd($users);
 
         $roles     = DB::table('roles')->get();
         $kantor   = DB::table('data_kantor')->get();
