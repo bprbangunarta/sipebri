@@ -48,13 +48,13 @@
                                 @forelse ($users as $data)
                                 <tr>
                                     <td class="text-center">{{ $loop->iteration }}</td>
-                                    <td class="text-uppercase">{{ $data->name ?? '-' }}</td>
-                                    <td>{{ $data->email ?? '-' }}</td>
-                                    <td>{{ $data->username ?? '-' }}</td>
+                                    <td class="text-uppercase">{{ $data->name }}</td>
+                                    <td>{{ $data->email }}</td>
+                                    <td>{{ $data->username }}</td>
 
-                                    <td class="text-center">{{ $data->code_user ?? '-' }}</td>
-                                    <td class="text-center">{{ $data->kode_surveyor ?? '-' }}</td>
-                                    <td class="text-center">{{ $data->kantor_kode ?? '-' }}</td>
+                                    <td class="text-center">{{ $data->code_user ?? $data->model_id }}</td>
+                                    <td class="text-center">{{ $data->kode_surveyor }}</td>
+                                    <td class="text-center">{{ $data->kantor_kode }}</td>
 
                                     <td>
                                         @if (empty($data->position))
@@ -72,14 +72,14 @@
                                     </td>
                                     <td class="text-center">
                                         <a data-toggle="modal" data-target="#modal-edit"
-                                            data-id="{{ $data->code_user ?? '-' }}" class="btn-circle btn-sm btn-warning"
+                                            data-id="{{ $data->code_user ?? $data->model_id }}" class="btn-circle btn-sm btn-warning"
                                             title="Edit User" style="cursor: pointer;">
                                             <i class="fa fa-edit"></i>
                                         </a>
 
                                         &nbsp;
                                         <a data-toggle="modal" data-target="#modal-akses"
-                                            data-id="{{ $data->code_user ?? '-' }}" class="btn-circle btn-sm btn-success"
+                                            data-id="{{ $data->code_user ?? $data->model_id }}" class="btn-circle btn-sm btn-success"
                                             title="Role" style="cursor: pointer;">
                                             <i class="fa fa-user"></i>
                                         </a>
@@ -92,7 +92,7 @@
 
                                         &nbsp;
                                         <a data-toggle="modal" data-target="#modal-password"
-                                            data-user="{{ $data->code_user ?? '-' }}" class="btn-circle btn-sm btn-danger"
+                                            data-user="{{ $data->code_user ?? $data->model_id }}" class="btn-circle btn-sm btn-danger"
                                             title="Password" style="cursor: pointer;">
                                             <i class="fa fa-key"></i>
                                         </a>
@@ -111,7 +111,7 @@
                                                     <span aria-hidden="true">&times;</span></button>
                                                 <h4 class="modal-title">EDIT USER</h4>
                                             </div>
-                                            <form action="{{ route('user.update', ['user' => $data->code_user]) }}"
+                                            <form action="{{ route('user.update', ['user' => $data->code_user ?? $data->model_id]) }}"
                                                 method="post">
                                                 @method('put')
                                                 @csrf

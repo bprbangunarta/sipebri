@@ -78,7 +78,7 @@ class UserController extends Controller
 
     public function edit($user)
     {
-        $data = User::where('code_user', $user)->get();
+        $data = User::where('code_user', $user)->orWhere('id', $user)->get();
         $kntr = Kantor::where('kode_kantor', $data[0]->kantor_kode)->get();
         $data[0]['nama_kantor'] = $kntr[0]->nama_kantor;
 
