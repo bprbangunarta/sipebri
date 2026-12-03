@@ -220,11 +220,11 @@ Route::middleware('auth')->group(function () {
         //======Pendaftaran Nasabah======//
         Route::controller(PengajuanController::class)->group(function () {
 
-            Route::group(['middleware' => ['role:Customer Service|Kepala Kantor Kas']], function () {
+            Route::group(['middleware' => ['role:Customer Service|Kepala Kantor Kas|Super Admin']], function () {
                 Route::get('/pengajuan', 'index')->name('pengajuan.index');
             });
 
-            Route::group(['middleware' => ['role:Head Teller|Kabag Operasional|Kepala Kantor Kas']], function () {
+            Route::group(['middleware' => ['role:Head Teller|Kabag Operasional|Kepala Kantor Kas|Super Admin']], function () {
                 Route::get('/otor/pengajuan', 'otorisasi')->name('otor.pengajuan');
             });
 

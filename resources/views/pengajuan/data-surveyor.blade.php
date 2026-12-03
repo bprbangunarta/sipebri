@@ -193,6 +193,115 @@
                                             </div>
                                         </div>
                                         @endcan
+
+                                        
+
+
+
+                                        @can('edit pengajuan kredit')
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>KASI ANALIS</label>
+                                                <select type="text" class="form-control kasi" name="kasi_kode" required>
+                                                    @if (is_null($survey->kasi_kode))
+                                                    <option value="">--PILIH--</option>
+                                                    @else
+                                                    <option value="{{ $survey->kasi_kode }}">
+                                                        {{ $survey->nama_kasi }}
+                                                    </option>
+                                                    @endif
+
+                                                    @foreach ($kasi as $item)
+                                                    <option value="{{ $item->code_user }}">{{ $item->nama }}
+                                                    </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @if ($data->produk == 'KTA')
+                                                <label>ANALIS</label>
+                                                @else
+                                                <label>SURVEYOR</label>
+                                                @endif
+                                                <select type="text" class="form-control surveyor"
+                                                    name="surveyor_kode" required>
+                                                    @if ($data->produk == 'KTA')
+                                                    @foreach ($cs as $item)
+                                                    @if ($survey->surveyor_kode == $item->code_user)
+                                                    <option value="{{ $item->code_user }}" selected>
+                                                        {{ $item->nama }}
+                                                    </option>
+                                                    @else
+                                                    <option value="{{ $item->code_user }}">
+                                                        {{ $item->nama }}
+                                                    </option>
+                                                    @endif
+                                                    @endforeach
+                                                    @if ($kkpk->code_user == $survey->surveyor_kode)
+                                                    <option value="{{ $kkpk->code_user }}" selected>
+                                                        {{ $kkpk->nama }}
+                                                        @else
+                                                    <option value="{{ $kkpk->code_user }}">{{ $kkpk->nama }}
+                                                    </option>
+                                                    @endif
+                                                    @else
+                                                    @if (is_null($survey->surveyor_kode))
+                                                    <option value="">--PILIH--</option>
+                                                    @else
+                                                    <option value="{{ $survey->surveyor_kode }}">
+                                                        {{ strtoupper($survey->nama_surveyor) }}
+                                                    </option>
+                                                    @endif
+
+                                                    @foreach ($staff as $item)
+                                                    <option value="{{ $item->code_user }}">
+                                                        {{ strtoupper($item->nama) }}
+                                                    </option>
+                                                    @endforeach
+                                                    @endif
+                                                </select>
+                                            </div>
+                                        </div>
+                                        @endcan
+
+                                        @can('otorisasi pengajuan kredit')
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @if ($data->produk == 'KTA')
+                                                <label>KEPALA KANTOR KAS</label>
+                                                @else
+                                                <label>KASI ANALIS</label>
+                                                @endif
+
+                                                <select type="text" class="form-control kasi" name="kasi_kode"
+                                                    required>
+
+                                                    <option value="{{ $survey->kasi_kode }}">{{ $survey->nama_kasi }}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                @if ($data->produk == 'KTA')
+                                                <label>ANALIS</label>
+                                                @else
+                                                <label>SURVEYOR</label>
+                                                @endif
+                                                <select type="text" class="form-control surveyor"
+                                                    name="surveyor_kode" required>
+
+                                                    <option value="{{ $survey->surveyor_kode }}">
+                                                        {{ $survey->nama_surveyor }}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        @endcan
                                     </div>
                                 </div>
                             </div>
