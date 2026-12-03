@@ -253,92 +253,6 @@ class PengajuanController extends Controller
         return response()->json($query);
     }
 
-    // public function otorisasi(Request $request)
-    // {
-    //     $keyword = request('keyword');
-    //     $usr = Auth::user()->code_user;
-
-    //     //Cek Role User
-    //     $role = DB::table('v_users')->select('v_users.role_name')->where('code_user', $usr)->get();
-
-    //     $query = DB::table('data_pengajuan')
-    //         ->join('data_nasabah', 'data_pengajuan.nasabah_kode', '=', 'data_nasabah.kode_nasabah')
-    //         ->join('data_survei', 'data_survei.pengajuan_kode', '=', 'data_pengajuan.kode_pengajuan')
-    //         ->leftJoin('users', 'users.code_user', '=', 'data_pengajuan.input_user')
-    //         ->join('data_produk', 'data_produk.kode_produk', '=', 'data_pengajuan.produk_kode')
-    //         ->join('data_kantor', 'data_kantor.kode_kantor', '=', 'data_survei.kantor_kode')
-    //         ->select(
-    //             'data_pengajuan.kode_pengajuan as kode',
-    //             'data_pengajuan.produk_kode',
-    //             'data_pengajuan.nasabah_kode as kd_nasabah',
-    //             'data_pengajuan.id as id',
-    //             'data_pengajuan.plafon as plafon',
-    //             'data_pengajuan.jangka_waktu as jk',
-    //             'data_pengajuan.metode_rps',
-    //             'data_nasabah.nama_nasabah as nama',
-    //             'data_nasabah.kelurahan',
-    //             'data_nasabah.kecamatan',
-    //             'data_nasabah.no_identitas',
-    //             'data_nasabah.no_telp',
-    //             'data_nasabah.alamat_ktp as alamat',
-    //             'data_pengajuan.status',
-    //             'data_pengajuan.tracking',
-    //             'data_pengajuan.kategori',
-    //             'data_nasabah.is_entry as entry',
-    //             'data_kantor.nama_kantor',
-    //             'data_survei.kantor_kode as kantor',
-    //             'data_pengajuan.created_at as tanggal',
-    //             'data_nasabah.no_cif',
-    //             'data_produk.*',
-    //             'users.name as input_user',
-    //         )
-    //         ->where(function ($query) {
-    //             $query->where('data_pengajuan.status', 'Lengkapi Data')
-    //                 ->where('data_pengajuan.status', 'Lengkapi Data')
-    //                 ->orWhere('data_pengajuan.status', 'Sudah Otorisasi')
-    //                 ->orWhere('data_pengajuan.status', 'Minta Otorisasi');
-    //         })
-    //         ->where(function ($query) use ($keyword) {
-    //             $query->where('data_nasabah.nama_nasabah', 'like', '%' . $keyword . '%')
-    //                 ->orWhere('data_pengajuan.kode_pengajuan', 'like', '%' . $keyword . '%')
-    //                 ->orWhere('data_survei.kantor_kode', 'like', '%' . $keyword . '%')
-    //                 ->orWhere('data_kantor.nama_kantor', 'like', '%' . $keyword . '%')
-    //                 ->orWhere('data_produk.kode_produk', 'like', '%' . $keyword . '%')
-    //                 ->orWhere('data_produk.nama_produk', 'like', '%' . $keyword . '%');
-    //         })
-    //         ->orderBy('data_pengajuan.created_at', 'DESC');
-    //     //
-
-    //     if ($role[0]->role_name == 'Kabag Operasional') {
-    //         $query->where('data_pengajuan.status', '=', 'Minta Otorisasi');
-    //     } elseif ($role[0]->role_name == 'Head Teller') {
-    //         $query->where('data_pengajuan.status', '=', 'Minta Otorisasi');
-    //     }
-
-    //     $pengajuan = $query->paginate(10);
-    //     $auth = Auth::user()->code_user;
-    //     $dtu = DB::table('v_users')->where('code_user', $auth)->first();
-
-    //     foreach ($pengajuan as $item) {
-    //         $item->kd_nasabah = Crypt::encrypt($item->kd_nasabah);
-    //         $item->kd = Crypt::encrypt($item->kode);
-    //         $item->user = $dtu->role_name;
-
-    //         $data_eks = DB::connection('sqlsrv')->table('m_cif')->where('noid', $item->no_identitas)->get();
-    //         //
-    //         if (count($data_eks) > 1) {
-    //             $item->jml_cif = count($data_eks);
-    //         } else {
-    //             $item->jml_cif = count($data_eks);
-    //         }
-    //     }
-
-    //     return view('pengajuan.index-otor', [
-    //         'data' => $pengajuan,
-    //         'auth' => $auth,
-    //     ]);
-    // }
-
     public function otorisasi(Request $request)
     {
         $keyword = request('keyword');
@@ -346,9 +260,6 @@ class PengajuanController extends Controller
 
         //Cek Role User
         $role = DB::table('v_users')->select('v_users.role_name')->where('code_user', $usr)->get();
-
-        // Kantor
-        $kantor = Auth::user()->kantor_kode;
 
         $query = DB::table('data_pengajuan')
             ->join('data_nasabah', 'data_pengajuan.nasabah_kode', '=', 'data_nasabah.kode_nasabah')
@@ -383,12 +294,10 @@ class PengajuanController extends Controller
             )
             ->where(function ($query) {
                 $query->where('data_pengajuan.status', 'Lengkapi Data')
+                    ->where('data_pengajuan.status', 'Lengkapi Data')
                     ->orWhere('data_pengajuan.status', 'Sudah Otorisasi')
                     ->orWhere('data_pengajuan.status', 'Minta Otorisasi');
             })
-            // Filter berdasarkan kantor user login
-            ->where('data_survei.kantor_kode', $kantor)
-            // Pencarian hanya dalam lingkup kantor tersebut
             ->where(function ($query) use ($keyword) {
                 $query->where('data_nasabah.nama_nasabah', 'like', '%' . $keyword . '%')
                     ->orWhere('data_pengajuan.kode_pengajuan', 'like', '%' . $keyword . '%')
@@ -398,6 +307,7 @@ class PengajuanController extends Controller
                     ->orWhere('data_produk.nama_produk', 'like', '%' . $keyword . '%');
             })
             ->orderBy('data_pengajuan.created_at', 'DESC');
+        //
 
         if ($role[0]->role_name == 'Kabag Operasional') {
             $query->where('data_pengajuan.status', '=', 'Minta Otorisasi');
@@ -428,6 +338,96 @@ class PengajuanController extends Controller
             'auth' => $auth,
         ]);
     }
+
+    // public function otorisasi(Request $request)
+    // {
+    //     $keyword = request('keyword');
+    //     $usr = Auth::user()->code_user;
+
+    //     //Cek Role User
+    //     $role = DB::table('v_users')->select('v_users.role_name')->where('code_user', $usr)->get();
+
+    //     // Kantor
+    //     $kantor = Auth::user()->kantor_kode;
+
+    //     $query = DB::table('data_pengajuan')
+    //         ->join('data_nasabah', 'data_pengajuan.nasabah_kode', '=', 'data_nasabah.kode_nasabah')
+    //         ->join('data_survei', 'data_survei.pengajuan_kode', '=', 'data_pengajuan.kode_pengajuan')
+    //         ->leftJoin('users', 'users.code_user', '=', 'data_pengajuan.input_user')
+    //         ->join('data_produk', 'data_produk.kode_produk', '=', 'data_pengajuan.produk_kode')
+    //         ->join('data_kantor', 'data_kantor.kode_kantor', '=', 'data_survei.kantor_kode')
+    //         ->select(
+    //             'data_pengajuan.kode_pengajuan as kode',
+    //             'data_pengajuan.produk_kode',
+    //             'data_pengajuan.nasabah_kode as kd_nasabah',
+    //             'data_pengajuan.id as id',
+    //             'data_pengajuan.plafon as plafon',
+    //             'data_pengajuan.jangka_waktu as jk',
+    //             'data_pengajuan.metode_rps',
+    //             'data_nasabah.nama_nasabah as nama',
+    //             'data_nasabah.kelurahan',
+    //             'data_nasabah.kecamatan',
+    //             'data_nasabah.no_identitas',
+    //             'data_nasabah.no_telp',
+    //             'data_nasabah.alamat_ktp as alamat',
+    //             'data_pengajuan.status',
+    //             'data_pengajuan.tracking',
+    //             'data_pengajuan.kategori',
+    //             'data_nasabah.is_entry as entry',
+    //             'data_kantor.nama_kantor',
+    //             'data_survei.kantor_kode as kantor',
+    //             'data_pengajuan.created_at as tanggal',
+    //             'data_nasabah.no_cif',
+    //             'data_produk.*',
+    //             'users.name as input_user',
+    //         )
+    //         ->where(function ($query) {
+    //             $query->where('data_pengajuan.status', 'Lengkapi Data')
+    //                 ->orWhere('data_pengajuan.status', 'Sudah Otorisasi')
+    //                 ->orWhere('data_pengajuan.status', 'Minta Otorisasi');
+    //         })
+    //         // Filter berdasarkan kantor user login
+    //         ->where('data_survei.kantor_kode', $kantor)
+    //         // Pencarian hanya dalam lingkup kantor tersebut
+    //         ->where(function ($query) use ($keyword) {
+    //             $query->where('data_nasabah.nama_nasabah', 'like', '%' . $keyword . '%')
+    //                 ->orWhere('data_pengajuan.kode_pengajuan', 'like', '%' . $keyword . '%')
+    //                 ->orWhere('data_survei.kantor_kode', 'like', '%' . $keyword . '%')
+    //                 ->orWhere('data_kantor.nama_kantor', 'like', '%' . $keyword . '%')
+    //                 ->orWhere('data_produk.kode_produk', 'like', '%' . $keyword . '%')
+    //                 ->orWhere('data_produk.nama_produk', 'like', '%' . $keyword . '%');
+    //         })
+    //         ->orderBy('data_pengajuan.created_at', 'DESC');
+
+    //     if ($role[0]->role_name == 'Kabag Operasional') {
+    //         $query->where('data_pengajuan.status', '=', 'Minta Otorisasi');
+    //     } elseif ($role[0]->role_name == 'Head Teller') {
+    //         $query->where('data_pengajuan.status', '=', 'Minta Otorisasi');
+    //     }
+
+    //     $pengajuan = $query->paginate(10);
+    //     $auth = Auth::user()->code_user;
+    //     $dtu = DB::table('v_users')->where('code_user', $auth)->first();
+
+    //     foreach ($pengajuan as $item) {
+    //         $item->kd_nasabah = Crypt::encrypt($item->kd_nasabah);
+    //         $item->kd = Crypt::encrypt($item->kode);
+    //         $item->user = $dtu->role_name;
+
+    //         $data_eks = DB::connection('sqlsrv')->table('m_cif')->where('noid', $item->no_identitas)->get();
+    //         //
+    //         if (count($data_eks) > 1) {
+    //             $item->jml_cif = count($data_eks);
+    //         } else {
+    //             $item->jml_cif = count($data_eks);
+    //         }
+    //     }
+
+    //     return view('pengajuan.index-otor', [
+    //         'data' => $pengajuan,
+    //         'auth' => $auth,
+    //     ]);
+    // }
 
     public function storepengajuan(Request $request)
     {
