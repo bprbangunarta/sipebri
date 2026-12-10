@@ -241,8 +241,40 @@
          {{ $aturan['skor_komite'] }}&ndash;{{ number_format($aturan['skor_layak'] - 0.1, 1, ',', '.') }} Dipertimbangkan Komite, di bawah {{ $aturan['skor_komite'] }} Tidak Direkomendasikan.
       </div>
 
-      {{-- 5. CATATAN --}}
-      <h2>5. Catatan Analis</h2>
+      @if ($pakaiAgunan)
+         {{-- 5. AGUNAN (informasi, tidak memengaruhi skor) --}}
+         <h2>5. Agunan</h2>
+         <table class="grid">
+            <tr>
+               <th style="width: 5%;">No</th>
+               <th>Agunan</th>
+               <th style="width: 16%;">Nilai Pasar</th>
+               <th style="width: 16%;">Nilai Taksasi</th>
+               <th style="width: 10%;">Otorisasi</th>
+            </tr>
+            @forelse ($agunan as $a)
+               <tr>
+                  <td class="c">{{ $loop->iteration }}</td>
+                  <td>{{ $a->catatan ?: trim($a->jenis_jaminan . ' ' . $a->no_dokumen . ' ' . $a->atas_nama) }}</td>
+                  <td class="r">{{ $rp((int) $a->nilai_pasar) }}</td>
+                  <td class="r">{{ $rp((int) $a->nilai_taksasi) }}</td>
+                  <td class="c">{{ $a->otorisasi === 'A' ? 'Sudah' : 'Belum' }}</td>
+               </tr>
+            @empty
+               <tr><td colspan="5" class="c">Belum ada agunan.</td></tr>
+            @endforelse
+            <tr class="total">
+               <td colspan="2">Total &middot; Taksasi Agunan (plafon / total taksasi): {{ $taksasiAgunan !== null ? $desimal($taksasiAgunan, 2) . '%' : '-' }}</td>
+               <td class="r">{{ $rp($statusAgunan['total_pasar']) }}</td>
+               <td class="r">{{ $rp($statusAgunan['total_taksasi']) }}</td>
+               <td></td>
+            </tr>
+         </table>
+         <div class="kecil" style="margin-top: 6px;">Agunan hanya informasi dan tidak memengaruhi skor, syarat wajib, maupun rekomendasi.</div>
+      @endif
+
+      {{-- CATATAN --}}
+      <h2>{{ $pakaiAgunan ? 6 : 5 }}. Catatan Analis</h2>
       <div class="catatan">{{ $analisa->catatan ?: '-' }}</div>
 
       <table class="ttd">

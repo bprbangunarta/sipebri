@@ -9,6 +9,7 @@ use App\Models\Midle;
 use App\Models\Produk;
 use App\Models\Survei;
 use App\Models\Pengajuan;
+use App\Models\KPMI\DataPengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -301,8 +302,8 @@ class DataCetakController extends Controller
                 //QRCode
                 $qr = Midle::get_qrcode($enc, 'Notifikasi Disetujui', $cek->code_user_notif);
 
-                // LPK01
-                if($cek->resort_kode == "LPK01")
+                // KPMI tanpa agunan (LPK01)
+                if(DataPengajuan::tanpaAgunan($cek->resort_kode))
                 {
                     return view('kpmi.amaterasu.cetak-notifikasi', [
                         'data'    => $cek,
@@ -1070,8 +1071,8 @@ class DataCetakController extends Controller
                 ];
             }
 
-            // LPK01
-            if($data[0]->resort_kode == "LPK01")
+            // KPMI pada resort LPK
+            if(DataPengajuan::pakaiAnalisaKpmi($data[0]->produk_kode, $data[0]->resort_kode))
             {
                 // Analisa Kredit KPMI (skor, kemampuan bayar, penilaian)
                 $kpmi = app(\App\Http\Controllers\KPMI\AmaterasuController::class)->dataCetakAnalisa($enc);
@@ -1695,7 +1696,8 @@ class DataCetakController extends Controller
                 $jth_tempo = $targetDate->copy()->addMonths($cek->grace_period + 1);
 
                 $cek->tgl_bln_thn_tempo = $jth_tempo->isoformat('D MMMM Y');
-                if($cek->resort_kode == "LPK01")
+                // KPMI tanpa agunan (LPK01)
+                if(DataPengajuan::tanpaAgunan($cek->resort_kode))
                 {
                     return view('kpmi.amaterasu.cetak-perjanjian', [
                         'data' => $cek,

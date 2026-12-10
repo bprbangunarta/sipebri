@@ -162,8 +162,7 @@
                                     <font class="text-hg">{{ $data->status_pendamping }}</font> bernama
                                     <font class="text-hg">{{ $data->nama_pendamping }}</font> yang ikut serta
                                     menandatangani perjanjian
-                                    ini yang kapasitasnya sebagai Ketua Serikat Pekerja
-                                    Tingkat Perusahaan {{ $data->nama_resort }}. Untuk selanjutnya disebut PEMINJAM.
+                                    ini. Untuk selanjutnya disebut PEMINJAM.
                                 </td>
                             </tr>
 
@@ -252,6 +251,11 @@
 
                         </p>
 
+                        @php
+                            $total_jwt = $data->jangka_waktu ?? ((int)$data->jwt + (int)$data->grace_period);
+                            $grace_period = (int)$data->grace_period;
+                            $mulai_bulan_pokok = $grace_period + 1;
+                        @endphp
                         <p style="text-align: justify;">
                             <center>
                                 Pasal 3 <br>
@@ -259,51 +263,16 @@
                             </center>
                         <ol style="text-align: justify;margin-top:-1px;margin-left: -25px;">
                             <li>
-                                Pembayaran angsuran pokok berikut bunga atas jumlah kredit yang terhutang oleh PEMINJAM
-                                kepada BANK (
-                                selanjutnya disebut angsuran ) wajib dilakukan oleh PEMINJAM secara bulanan dalam
-                                <font class="text-hg">{{ $data->jwt }}</font> ( <font class="text-hg"
-                                    style="text-transform: capitalize;">
-                                    {{ Riskihajar\Terbilang\Facades\Terbilang::make($data->jwt) }}</font> ) <font
-                                    class="text-hg">kali angsuran</font> setiap tanggal {{ $data->tgl_jth }} (
-                                selanjutnya disebut tanggal angsuran ) yang dimulai pada ​tanggal
-                                {{ $data->tgl_bln_thn_tempo }} dan demikian seterusnya hingga berakhir pada tanggal
-                                {{ $data->tgl_jth_tmp }}.
+                                Pembayaran angsuran pokok dan bunga atas jumlah pinjaman yang terutang oleh PEMINJAM kepada BANK (selanjutnya disebut “Angsuran”) dilakukan selama jangka waktu kredit <font class="text-hg">{{ $total_jwt }}</font> ( <font class="text-hg" style="text-transform: capitalize;">{{ Riskihajar\Terbilang\Facades\Terbilang::make($total_jwt) }}</font> ) bulan, dengan ketentuan diberikan masa tenggang pembayaran angsuran pokok (grace period) selama <font class="text-hg">12</font> ( <font class="text-hg">{{ Riskihajar\Terbilang\Facades\Terbilang::make(12) }}</font> ) bulan pertama sejak tanggal pencairan kredit. Selama masa tenggang tersebut, PEMINJAM tetap wajib membayar bunga kredit setiap tanggal <font class="text-hg">{{ $data->tgl_jth }}</font> ( selanjutnya disebut tanggal angsuran ). Selanjutnya, mulai bulan ke-<font class="text-hg">13</font> ( <font class="text-hg"> ketiga belas </font> ) sampai dengan berakhirnya jangka waktu kredit pada bulan ke-<font class="text-hg">{{ $total_jwt }}</font> ( <font class="text-hg">ke{{ Riskihajar\Terbilang\Facades\Terbilang::make($total_jwt) }}</font> ), PEMINJAM wajib membayar angsuran pokok dan bunga secara bulanan sampai dengan seluruh kewajiban kredit PEMINJAM kepada BANK dinyatakan lunas.
                             </li>
                             <li>
-                                Jumlah kewajiban angsuran dan setoran bunga diuraikan dalam Rincian Jadwal Angsuran
-                                sebagaimana
-                                terlampir, yang merupakan suatu kesatuan yang tidak terpisahkan dengan Perjanjian Kredit
-                                ini.
+                                Jumlah kewajiban angsuran pokok dan bunga diuraikan dalam Rincian Jadwal Angsuran sebagaimana terlampir, yang merupakan suatu kesatuan yang tidak terpisahkan dengan Perjanjian Kredit ini.
                             </li>
                             <li>
-                                Semua pembayaran dapat dilakukan PEMINJAM dikantor BANK dengan menunjukkan kartu
-                                angsuran dan PEMINJAM
-                                akan memperoleh bukti pembayaran dari BANK atau pembayaran dilakukan melalui transfer ke
-                                Rekening milik
-                                BANK yang tercantum dalam kartu angsuran pinjaman melalui mekanisme <i>virtual
-                                    account</i>.
-                                Apabila PEMINJAM melakukan pembayaran
-                                angsuran
-                                pinjaman melalui transfer ke rekening Bank yang tercantum dalam kartu angsuran pinjaman
-                                maka setelah
-                                dana diterima direkening Bank baru dapat diakui sebagai pembayaran angsuran pinjaman dan
-                                bukti transfer
-                                yang sah dapat diakui sebagai bukti pembayaran angsuran pinjaman.
+                                Semua pembayaran dapat dilakukan PEMINJAM dikantor BANK dengan menunjukkan kartu angsuran dan PEMINJAM akan memperoleh bukti pembayaran dari BANK atau pembayaran dilakukan melalui transfer ke Rekening milik BANK yang tercantum dalam kartu angsuran pinjaman melalui mekanisme <i>virtual account</i>. Apabila PEMINJAM melakukan pembayaran angsuran pinjaman melalui transfer ke rekening Bank yang tercantum dalam kartu angsuran pinjaman maka setelah dana diterima direkening Bank baru dapat diakui sebagai pembayaran angsuran pinjaman dan bukti transfer yang sah dapat diakui sebagai bukti pembayaran angsuran pinjaman.
                             </li>
                             <li>
-                                PEMINJAM menyetujui bahwa pembukuan BANK selalu menjadi dasar untuk menetapkan jumlah
-                                hutang yang wajib
-                                dibayar oleh PEMINJAM kepada BANK berdasarkan Perjanjian Kredit ini, baik jumlah pokok,
-                                bunga, denda,
-                                provisi, biaya teguran/peringatan akibat PEMINJAM ingkar janji, biaya penafsiran,
-                                penyimpanan,
-                                pemeliharaan serta biaya pemeriksaan barang-barang jaminan, dan PEMINJAM akan menerima
-                                baik perhitungan
-                                yang dibuat dan
-                                diberikan oleh BANK diatas dengan tanpa mengurangi hak PEMINJAM untuk membuktikan
-                                sebaliknya, dan
-                                apabila ada catatan BANK yang tidak benar, BANK akan melakukan pembetulan.
+                                PEMINJAM menyetujui bahwa pembukuan BANK selalu menjadi dasar untuk menetapkan jumlah hutang yang wajib dibayar oleh PEMINJAM kepada BANK berdasarkan Perjanjian Kredit ini, baik jumlah pokok, bunga, denda, provisi, biaya teguran/peringatan akibat PEMINJAM ingkar janji, biaya penafsiran, penyimpanan, pemeliharaan serta biaya pemeriksaan barang-barang jaminan, dan PEMINJAM akan menerima baik perhitungan yang dibuat dan diberikan oleh BANK diatas dengan tanpa mengurangi hak PEMINJAM untuk membuktikan sebaliknya, dan apabila ada catatan BANK yang tidak benar, BANK akan melakukan pembetulan.
                             </li>
                         </ol>
                         </p>
@@ -311,73 +280,26 @@
                         <p style="text-align: justify;">
                             <center>
                                 Pasal 4 <br>
-                                JAMINAN
+                                TANGGUNG JAWAB DAN KEWAJIBAN PEMINJAM
                             </center>
                         <ol style="text-align: justify;margin-top:-1px;margin-left: -25px;">
                             <li>
-                                Untuk menjamin kepastian pembayaran kembali seluruh PINJAMAN baik pokok, bunga dan
-                                biaya-biaya lainnya
-                                yang timbul dari perjanjian ini, maka PEMINJAM dan atau PENJAMIN menyerahkan jaminan
-                                kebendaan yang
-                                cukup
-                                berupa :
-                                <ol
-                                    style="text-transform: uppercase;margin-left: -25px; padding-top:5px;padding-bottom: 5px;text-transform:uppercase;">
-                                    @forelse ($jaminan as $item)
-                                        <li>
-                                            <font class="text-hg">{{ $item->catatan }}</font>
-                                        </li>
-
-                                    @empty
-                                    @endforelse
-                                </ol>
-                                Mengenai pengaturan dan pelaksanaan perikatan jaminan akan dilakukan dengan perjanjian
-                                tersendiri sesuai
-                                peraturan dan perundang-undangan yang berlaku. Perjanjian perikatan agunan tersebut
-                                merupakan satu
-                                kesatuan dan bagian yang tidak terpisahkan dari Perjanjian Kredit ini.
+                                PEMINJAM bertanggung jawab sepenuhnya atas pembayaran kembali seluruh kewajiban pinjaman kepada BANK, yang meliputi pokok pinjaman, bunga, dan biaya-biaya lain yang sah sesuai dengan ketentuan dalam Perjanjian Kredit ini.
                             </li>
                             <li>
-                                PEMINJAM dan atau PENJAMIN dengan ini menyatakan dengan sebenarnya bahwa barang-barang
-                                jaminan tersebut
-                                diatas adalah hak milik secara sah dari PEMINJAM dan atau PENJAMIN baik secara hukum
-                                maupun phisik dan
-                                barang-barang tersebut dikuasai oleh PEMINJAM dan atau PENJAMIN baik sekarang maupun
-                                sampai dengan
-                                pinjaman tersebut di atas lunas atau pada saat BANK akan melaksanakan ketentuan Pasal 6
-                                tersebut di
-                                bawah ini, tidak dalam keadaan dijaminkan atas sesuatu hutang pada pihak lain ataupun
-                                tidak tersangkut
-                                dalam perkara / sengketa baik di dalam maupun di luar pengadilan serta tidak ditaruh
-                                dibawah penyitaan
-                                jaminan ( <i>conversatoir / revindicatoir beslag</i> ) serta bebas dari segala beban
-                                hukum lain
-                                yang
-                                bagaimanapun sifatnya serta tidak diperoleh dari hasil perbuatan yang bertentangan
-                                dengan hukum yang
-                                berlaku.
+                                PEMINJAM menyatakan bahwa fasilitas pinjaman yang diberikan oleh BANK merupakan pinjaman tanpa agunan, sehingga tidak terdapat penyerahan atau pengikatan jaminan kebendaan dalam Perjanjian Kredit ini. Pemberian fasilitas pinjaman tanpa agunan tidak menghapus kewajiban PEMINJAM untuk membayar dan melunasi seluruh kewajibannya kepada BANK sesuai dengan jangka waktu dan ketentuan yang telah disepakati.
                             </li>
                             <li>
-                                PEMINJAM dan atau PENJAMIN dengan ini berjanji tidak akan menyewakan, menjual,
-                                menghilangkan dan
-                                memindahtangankan kepada pihak ketiga asset-asset yang berhubungan dengan
-                                jaminan-jaminan yang telah dan
-                                akan diserahkan kepada BANK tanpa persetujuan tertulis terlebih dahulu dari BANK.
-                                Setelah pinjaman
-                                dinyatakan lunas oleh BANK atau berdasarkan pertimbangan BANK barang agunan pada pasal 4
-                                ayat 1 ini
-                                sudah tidak diperlukan lagi sebagai jaminan kredit, BANK wajib mengembalikan bukti-bukti
-                                pemilikan
-                                barang agunan tersebut kepada PEMINJAM.
+                                PEMINJAM wajib menjaga komunikasi dan memberikan informasi yang benar kepada BANK selama kewajiban kredit belum dinyatakan lunas, termasuk informasi mengenai alamat tempat tinggal, nomor kontak, status pekerjaan, dan perubahan data lain yang relevan terhadap pelaksanaan kewajiban pembayaran kredit.
                             </li>
                             <li>
-                                Bilamana barang jaminan pada Pasal 4 Ayat 1 diatas hilang, musnah, berkurang nilainya
-                                baik sebagian
-                                maupun seluruhnya, atau karena suatu hal berakhir penguasaannya oleh pihak yang
-                                berwenang, maka PEMINJAM
-                                berkewajiban dan bersedia mengganti dengan barang jaminan apapun lainnya yang nilainya
-                                oleh BANK
-                                dianggap cukup untuk melunasi hutang dan seluruh kewajiban PEMINJAM terhadap BANK.
+                                Apabila PEMINJAM mengalami perubahan status pekerjaan, pemutusan hubungan kerja, kepulangan ke Indonesia, atau keadaan lain yang berpotensi memengaruhi kemampuan pembayaran angsuran, PEMINJAM wajib memberitahukan secara tertulis kepada BANK dalam waktu yang wajar sejak terjadinya perubahan tersebut.
+                            </li>
+                            <li>
+                                Dalam hal PEMINJAM tidak memenuhi kewajiban pembayaran sesuai dengan Perjanjian Kredit ini, BANK berhak melakukan penagihan dan menempuh upaya penyelesaian kredit sesuai dengan ketentuan Perjanjian Kredit dan peraturan perundang-undangan yang berlaku.
+                            </li>
+                            <li>
+                                PEMINJAM tetap berkewajiban menyelesaikan seluruh kewajiban kredit sampai dengan dinyatakan lunas oleh BANK, meskipun terjadi perubahan status pekerjaan, berakhirnya kontrak kerja, kepulangan ke Indonesia, atau keadaan lainnya yang memengaruhi penghasilan PEMINJAM.
                             </li>
                         </ol>
                         </p>
@@ -387,12 +309,7 @@
                                 Pasal 5 <br>
                                 DENDA
                             </center>
-                            Dalam hal PEMINJAM tidak membayar angsuran dan setoran bunga tepat pada waktunya sebagaimana
-                            telah
-                            ditentukan dalam Pasal 2 perjanjian kredit ini, oleh sebab itu PEMINJAM dikenakan denda
-                            sebesar
-                            <font class="text-hg">{{ $data->b_denda }} %</font>
-                            perhari keterlambatan dari jumlah angsuran dan setoran bunga yang menjadi kewajibannya.
+                            Dalam hal PEMINJAM tidak membayar angsuran dan setoran bunga tepat pada waktunya sebagaimana telah ditentukan dalam Pasal 2 perjanjian kredit ini, oleh sebab itu PEMINJAM dikenakan denda sebesar <font class="text-hg">{{ $data->b_denda }} %</font> perhari keterlambatan dari jumlah angsuran dan setoran bunga yang menjadi kewajibannya.
                         </p>
 
                         <p style="text-align: justify;">
@@ -400,14 +317,7 @@
                                 Pasal 6 <br>
                                 PELUNASAN SEBELUM JATUH TEMPO
                             </center>
-
-                            PEMINJAM berhak untuk melunasi pinjaman sewaktu-waktu sebelum jatuh tempo pada hari dan jam
-                            kerja, melunasi baik pokok,
-                            bunga, hutang denda dan biaya-biaya yang sudah terjadi yang timbul karena adanya perjanjian
-                            ini, sesuai jadwal angsuran pinjaman
-                            ditambah dengan penalti pelunasan sebesar <font class="text-hg">3,00%</font>
-                            dari fasilitas kredit /
-                            plafon kredit.
+                            PEMINJAM berhak untuk melunasi pinjaman sewaktu-waktu sebelum jatuh tempo pada hari dan jam kerja, melunasi baik pokok, bunga, hutang denda dan biaya-biaya yang sudah terjadi yang timbul karena adanya perjanjian ini, sesuai jadwal angsuran pinjaman ditambah dengan penalti pelunasan sebesar 1 bulan bunga bulan berikutnya dari fasilitas kredit / plafon kredit.
                         </p>
 
                         <p style="text-align: justify;">
@@ -415,34 +325,16 @@
                                 Pasal 7 <br>
                                 KEWENANGAN BANK
                             </center>
-                            PEMINJAM karena sebab apapun juga masih berhutang kepada BANK, dengan ini menyetujui dan
-                            mengizinkan BANK:
+                            PEMINJAM karena sebab apapun juga masih berhutang kepada BANK, dengan ini menyetujui dan mengizinkan BANK:
                         <ol style="text-align: justify;margin-top:-1px;margin-left: -25px;">
                             <li>
-                                Memeriksa keadaan usaha PEMINJAM dan memasuki atau memeriksa keberadaan atau fisik
-                                agunan-agunan baik dalam rangka penilaian
-                                kembali maupun dalam rangka pemeriksaan dan pengawasan (monitoring), apabila hal ini
-                                dianggap perlu oleh BANK.
+                                Memeriksa keadaan PEMINJAM dan memantau perkembangan proses pendidikan, pelatihan, serta persiapan keberangkatan Pekerja Migran Indonesia (PMI), termasuk melakukan verifikasi kepada lembaga pendidikan atau pelatihan dan/atau pihak terkait lainnya apabila dianggap perlu oleh BANK.
                             </li>
                             <li>
-                                Menelepon dan/atau mengunjungi PEMINJAM atau pasangan PEMINJAM tanpa pembatasan
-                                jam/waktu dan hari pada nomor telepon
-                                PEMINJAM atau pasangan PEMINJAM pada domisili yang telah ditetapkan dalam Perjanjian
-                                Kredit ini, atau pada tempat/domisili
-                                senyatanya PEMINJAM atau pengganti PEMINJAM atau pada tempat tinggal lain yang diketahui
-                                oleh BANK.
+                                Menelepon dan/atau mengunjungi PEMINJAM atau pasangan PEMINJAM tanpa pembatasan jam/waktu dan hari pada nomor telepon PEMINJAM atau pasangan PEMINJAM pada domisili yang telah ditetapkan dalam Perjanjian Kredit ini, atau pada tempat/domisili senyatanya PEMINJAM atau pengganti PEMINJAM atau pada tempat tinggal lain yang diketahui oleh BANK.
                             </li>
                             <li>
-                                Apabila PEMINJAM sulit dihubungi atau sulit ditemui pada nomor telepon PEMINJAM/pasangan
-                                PEMINJAM atau pada domisili yang
-                                telah dipilih dalam Perjanjian Kredit ini atau domisili nyata PEMINJAM yang diketahui
-                                oleh BANK, BANK dapat menghubungi
-                                dan/atau menemui PEMINJAM/pasangan PEMINJAM pada nomor atau pada tempat kerja/perusahaan
-                                PEMINJAM/pasangan
-                                PEMINJAM, satu dan lain untuk menjaga kesinambungan komunikasi atau efektivitas
-                                pemberitahuan/penyampaian informasi yang
-                                berkaitan dengan pinjaman, pengelolaan pinjaman dan/atau jaminan/agunan, atau proses
-                                penyelesaian pinjaman/agunan.
+                                Apabila PEMINJAM sulit dihubungi atau sulit ditemui pada nomor telepon PEMINJAM/pasangan PEMINJAM atau pada domisili yang telah dipilih dalam Perjanjian Kredit ini atau domisili nyata PEMINJAM yang diketahui oleh BANK, BANK dapat menghubungi dan/atau menemui PEMINJAM/pasangan PEMINJAM pada nomor atau pada tempat kerja/perusahaan PEMINJAM/pasangan PEMINJAM, satu dan lain untuk menjaga kesinambungan komunikasi atau efektivitas pemberitahuan/penyampaian informasi yang berkaitan dengan pinjaman, pengelolaan pinjaman dan/atau jaminan/agunan, atau proses penyelesaian pinjaman/agunan.
                             </li>
                         </ol>
                         </p>
@@ -452,51 +344,36 @@
                                 Pasal 8 <br>
                                 KEADAAN INGKAR JANJI
                             </center>
-                            PEMINJAM dengan ini mengijinkan kepada BANK bahwa selama PEMINJAM karena sebab apapun juga
-                            masih berhutang
-                            kepada BANK maka PEMINJAM :
+                            PEMINJAM dengan ini mengijinkan kepada BANK bahwa selama PEMINJAM karena sebab apapun juga masih berhutang kepada BANK maka PEMINJAM :
                         <ol style="text-align: justify;margin-top:-1px;margin-left: -25px;">
                             <li>
-                                PEMINJAM menyatakan semua data dan informasi yang diberikannya pada Bank adalah benar
-                                dan PEMINJAM
-                                benjanji untuk melaksanakan semua kewajibannya terkait pinjamannya ini dengan baik,
-                                namun apabila
-                                ternyata :
+                                PEMINJAM menyatakan semua data dan informasi yang diberikannya pada Bank adalah benar dan PEMINJAM benjanji untuk melaksanakan semua kewajibannya terkait pinjamannya ini dengan baik, namun apabila ternyata :
                                 <ol type="a" style="margin-left: -25px;">
                                     <li>
-                                        PEMINJAM tidak membayar baik pokok dan atau bunga sesuai jadwal angsuran, atau
+                                        PEMINJAM tidak membayar baik pokok dan atau bunga sesuai jadwal angsuran,
                                     </li>
                                     <li>
-                                        PEMINJAM tidak bisa melunasi seluruh pinjamannya tepat pada waktunya, atau
+                                        PEMINJAM tidak bisa melunasi seluruh pinjamannya tepat pada waktunya,
                                     </li>
                                     <li>
-                                        PEMINJAM melanggar dan atau tidak melaksanakan kewajiban yang disyaratkan dalam
-                                        perjanjian ini.
+                                        PEMINJAM memberikan data, dokumen, atau informasi yang tidak benar atau menyesatkan yang memengaruhi pemberian kredit; dan/atau
+                                    </li>
+                                    <li>
+                                        PEMINJAM melanggar dan atau tidak melaksanakan kewajiban yang disyaratkan dalam perjanjian ini. Maka PARA PIHAK sepakat menyatakan PEMINJAM dalam keadaan ingkar janji.
                                     </li>
                                 </ol>
-                                Maka PARA PIHAK sepakat menyatakan PEMINJAM dalam keadaan ingkar janji.
                             </li>
                             <li>
-                                Apabila PEMINJAM telah ingkar janji maka BANK berhak melakukan kunjungan atau penagihan
-                                melalui
-                                telepon dan/atau kunjungan dan/atau dengan mengirimkan surat pemberitahuan dan/atau
-                                surat panggilan
-                                dan/atau surat teguran dan/atau surat peringatan dan/atau surat somasi kepada PEMINJAM.
+                                Dalam hal PEMINJAM melakukan ingkar janji, BANK berhak melakukan upaya penagihan secara patut dan sesuai ketentuan yang berlaku, antara lain melalui telepon, pesan tertulis, kunjungan kepada PEMINJAM, serta penyampaian surat pemberitahuan, surat teguran, surat peringatan, atau somasi sesuai kebutuhan dan prosedur internal BANK.
                             </li>
                             <li>
-                                Apabila PEMINJAM dalam keadaan ingkar janji, maka PEMINJAM setuju bahwa BANK berhak
-                                melakuk pemasangan
-                                papan pemberitahuan didepan rumah dan atau tanah agunan dengan tulisan “RUMAH DAN / ATAU
-                                TANAH INI
-                                MERUPAKAN JAMINAN PINJAMAN DI PT BPR BANGUNARTA”.
+                                Dalam hal terjadi ingkar janji, BANK berhak meminta PEMINJAM untuk segera menyelesaikan kewajiban yang telah jatuh tempo dan/atau seluruh kewajiban pinjaman sesuai dengan ketentuan dalam Perjanjian Kredit ini dan peraturan perundang-undangan yang berlaku.
                             </li>
                             <li>
-                                Bilamana PEMINJAM dalam keadaan ingkar janji, maka PEMINJAM setuju bahwa BANK berhak
-                                untuk melakukan tindakan
-                                hukum yang diperlukan sesuai ketentuan yang berlaku, baik yang diatur dalam perjanjian
-                                ini, maupun yang diatur oleh
-                                Undang-Undang terkait dengan jaminan / agunan.
-
+                                Karena fasilitas pinjaman ini diberikan tanpa agunan, PEMINJAM tetap bertanggung jawab secara pribadi atas seluruh kewajiban pembayaran kredit, termasuk pokok, bunga, dan biaya lain yang sah sesuai Perjanjian Kredit. Apabila PEMINJAM tidak memenuhi kewajibannya, BANK berhak menempuh upaya penyelesaian dan/atau langkah hukum yang tersedia berdasarkan ketentuan yang berlaku.
+                            </li>
+                            <li>
+                                Pelaksanaan hak BANK sebagaimana dimaksud dalam Pasal ini tidak menghapus kewajiban PEMINJAM untuk melunasi seluruh kewajiban kreditnya sampai dinyatakan lunas oleh BANK.
                             </li>
                         </ol>
                         </p>
@@ -504,16 +381,16 @@
                         <p style="text-align: justify;">
                             <center>
                                 Pasal 9 <br>
-                                ASURANSI
+                                ASURANSI DAN SUBROGASI
                             </center>
-                            PEMINJAM mengetahui dan setuju bahwa penutupan asuransi terkait dengan pinjaman ini, pada
-                            polisnya akan dipasangsyarat
-                            <i>BANKER’s Clouse</i> yaitu apabila ada pembayaran dari asuransi akan diterima terlebih
-                            dahulu
-                            oleh BANK untuk membayar jumlah
-                            seluruh hutang PEMINJAM, apabila ada kelebihan akan dikembalikan pada PEMINJAM, apabila
-                            terjadi kekurangan maka
-                            BANK berhak menagih kekurangannya pada PEMINJAM.
+                        <ol style="text-align: justify;margin-top:-1px;margin-left: -25px;">
+                            <li>
+                                PEMINJAM mengetahui dan setuju bahwa penutupan asuransi terkait dengan pinjaman ini, pada polisnya akan dipasangsyarat <i>BANKER’s Clouse</i> yaitu apabila ada pembayaran dari asuransi akan diterima terlebih dahulu oleh BANK untuk membayar jumlah seluruh hutang PEMINJAM, apabila ada kelebihan akan dikembalikan pada PEMINJAM, apabila terjadi kekurangan maka BANK berhak menagih kekurangannya pada PEMINJAM.
+                            </li>
+                            <li>
+                                PEMINJAM mengetahui dan menyetujui bahwa BANK berhak, sesuai dengan ketentuan peraturan perundang-undangan yang berlaku, untuk melakukan pengalihan piutang dan/atau hak tagih atas kewajiban kredit PEMINJAM kepada pihak lain, termasuk melalui mekanisme <i>cessie</i>, subrogasi apabila memenuhi persyaratan hukum atau mekanisme pengalihan hak lainnya yang sah. Pengalihan tersebut dapat dilakukan antara lain dalam rangka penyelesaian kredit, restrukturisasi, kerja sama pembiayaan, atau tindakan lain yang sah menurut hukum. Sehubungan dengan pengalihan tersebut, PEMINJAM wajib memenuhi kewajiban pembayaran kepada pihak yang berhak menerima pengalihan piutang setelah pengalihan diberitahukan atau diakui sesuai dengan ketentuan hukum yang berlaku. Pengalihan piutang tidak menghapus atau mengurangi kewajiban PEMINJAM yang masih terutang, dan pelaksanaannya wajib memperhatikan hak PEMINJAM serta ketentuan peraturan perundang-undangan yang berlaku.
+                            </li>
+                        </ol>
                         </p>
 
 

@@ -66,7 +66,7 @@ $(document).ready(function () {
                 $("#bunga").val(hasil.suku_bunga);
                 $("#admin").val(hasil.b_admin) ?? 0;
 
-                //KPM (data_produk 15) resort LPK01: RC memakai kemampuan angsuran dari analisa kredit KPMI,
+                //KPM (data_produk 15) resort LPK: RC memakai kemampuan angsuran dari analisa kredit KPMI,
                 //bukan keuangan usaha. Produk lain tidak berubah. Cadangan: persetujuan_komite.backup.js
                 if (hasil.produk_kode === "KPM") {
                     $.ajax({

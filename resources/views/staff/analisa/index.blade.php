@@ -101,12 +101,12 @@
                                             <i class="fa fa-edit"></i>
                                         </a>
                                         @elseif($item->tracking == 'Proses Analisa')
-                                        <a href="{{ $item->resort_kode == 'LPK01' ? route('kpmi.amaterasi.show', $item->kd_pengajuan) : route('perdagangan.in', ['pengajuan' => $item->kd_pengajuan]) }}"
+                                        <a href="{{ \App\Models\KPMI\DataPengajuan::pakaiAnalisaKpmi($item->produk_kode, $item->resort_kode) ? route('kpmi.amaterasi.show', $item->kd_pengajuan) : route('perdagangan.in', ['pengajuan' => $item->kd_pengajuan]) }}"
                                             class="btn-circle btn-sm bg-yellow" title="Proses Analisa">
                                             <i class="fa fa-edit"></i>
                                         </a>
                                         @else
-                                        <a href="{{ $item->resort_kode == 'LPK01' ? route('kpmi.amaterasi.show', $item->kd_pengajuan) : route('perdagangan.in', ['pengajuan' => $item->kd_pengajuan]) }}"
+                                        <a href="{{ \App\Models\KPMI\DataPengajuan::pakaiAnalisaKpmi($item->produk_kode, $item->resort_kode) ? route('kpmi.amaterasi.show', $item->kd_pengajuan) : route('perdagangan.in', ['pengajuan' => $item->kd_pengajuan]) }}"
                                             class="btn-circle btn-sm bg-green" title="Edit Analisa">
                                             <i class="fa fa-edit"></i>
                                         </a>

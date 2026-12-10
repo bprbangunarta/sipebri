@@ -1,4 +1,4 @@
-{{-- Tab 5. Pengajuan Komite: resume tahap 1 sampai 4 dan tombol kirim ke Komite. Variabel: $tahap, $analisa, $angsuranBerubah, $pengajuan, $dokumen, $dokumenTersimpan, $statusMemorandum, $memorandumTersimpan, $administrasi, $administrasiTersimpan, $totalBobot. --}}
+{{-- Tab Pengajuan Komite: resume tiap tahap dan tombol kirim ke Komite. Variabel: $tahap, $analisa, $angsuranBerubah, $pengajuan, $dokumen, $dokumenTersimpan, $pakaiAgunan, $statusAgunan, $statusMemorandum, $memorandumTersimpan, $administrasi, $administrasiTersimpan, $totalBobot. --}}
    <p class="kpmi-hint" style="margin-bottom: 10px;">
       <i class="fa fa-info-circle"></i> Periksa ringkasan tiap tahap sebelum mengirim pengajuan ke Komite.
    </p>
@@ -59,6 +59,26 @@
                      <span id="resume-dokumen-status" class="{{ $dokumenLengkap ? 'text-green' : 'text-aqua' }}"><b>{{ $dokumenLengkap ? 'Lengkap' : 'Belum lengkap' }}</b></span><br>
                      <a href="#{{ $t['id'] }}" data-buka-tab="{{ $t['id'] }}"><small>Buka tahap</small></a>
                   </td>
+               @elseif ($t['id'] === 'tab-agunan')
+                  <td class="text-center">
+                     <i class="fa fa-lg {{ $statusAgunan['kurang'] ? 'fa-exclamation-circle text-yellow' : 'fa-check-circle text-green' }}"></i>
+                  </td>
+                  <td><b>{{ $loop->iteration }}. {{ $t['nama'] }}</b></td>
+                  <td>
+                     @if ($statusAgunan['jumlah'] > 0)
+                        {{ $statusAgunan['jumlah'] }} agunan &middot; total taksasi
+                        <b>Rp {{ number_format($statusAgunan['total_taksasi'], 0, ',', '.') }}</b>
+                     @endif
+                     @if ($statusAgunan['kurang'])
+                        @if ($statusAgunan['jumlah'] > 0) <br> @endif
+                        <span class="text-yellow">{{ ucfirst(implode('; ', $statusAgunan['kurang'])) }}.</span>
+                     @endif
+                     <br><small class="text-muted">Wajib lengkap sebelum dikirim ke Komite; tidak memengaruhi skor analisa.</small>
+                  </td>
+                  <td class="text-right">
+                     <span class="{{ $statusAgunan['kurang'] ? 'text-yellow' : 'text-green' }}"><b>{{ $statusAgunan['kurang'] ? 'Belum lengkap' : 'Lengkap' }}</b></span><br>
+                     <a href="#{{ $t['id'] }}" data-buka-tab="{{ $t['id'] }}"><small>Buka tahap</small></a>
+                  </td>
                @elseif ($t['id'] === 'tab-memorandum')
                   @php $memoLengkap = $statusMemorandum['kebutuhan'] && $statusMemorandum['usulan'] && $statusMemorandum['sandi']; @endphp
                   <td class="text-center">
@@ -82,6 +102,7 @@
                   @php
                      $totalBiaya = $administrasiTersimpan
                         ? collect($administrasi['biaya'])->sum(fn($f) => (int) ($administrasiTersimpan->{$f['name']} ?? 0)) + (int) $administrasiTersimpan->lainnya
+                           + (int) ($memorandumTersimpan->by_fiducia ?? 0)
                         : 0;
                   @endphp
                   <td class="text-center">
@@ -124,6 +145,11 @@
          <span title="Simpan analisa kredit dulu agar bisa dikirim ke Komite" style="cursor: not-allowed;">
             <a class="btn btn-success disabled"><i class="fa fa-send"></i> KIRIM KE KOMITE</a>
          </span>
+      @elseif ($pakaiAgunan && $statusAgunan['kurang'])
+         <span title="Agunan belum lengkap: {{ implode('; ', $statusAgunan['kurang']) }}" style="cursor: not-allowed;">
+            <a class="btn btn-success disabled"><i class="fa fa-send"></i> KIRIM KE KOMITE</a>
+         </span>
+         <p class="text-yellow" style="margin: 6px 0 0;"><i class="fa fa-exclamation-circle"></i> Lengkapi agunan (tab Agunan) sebelum dikirim ke Komite.</p>
       @elseif ($pengajuan->tracking === 'Persetujuan Komite')
          <span title="Pengajuan sudah dikirim ke Komite" style="cursor: not-allowed;">
             <a class="btn btn-success disabled"><i class="fa fa-check"></i> SUDAH DIKIRIM KE KOMITE</a>

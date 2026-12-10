@@ -1,0 +1,94 @@
+name: sipebri
+
+services:
+    stg-sipebri-app:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+            target: sipebri-app
+        image: sipebri-app:latest
+        container_name: stg-sipebri-app
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            # Bawaan: DB_HOST/DB_PORT dari .env. Untuk MySQL di container (--profile db),
+            # isi SIPEBRI_DB_HOST=stg-sipebri-db di .env.
+            DB_HOST: ${SIPEBRI_DB_HOST:-${DB_HOST}}
+            DB_PORT: ${SIPEBRI_DB_PORT:-${DB_PORT:-3306}}
+        extra_hosts:
+            # Supaya container bisa menjangkau MySQL di komputer host (host.docker.internal)
+            - "host.docker.internal:host-gateway"
+        volumes:
+            - sipebri-storage:/var/www/html/storage
+        depends_on:
+            stg-sipebri-db:
+                condition: service_healthy
+                required: false
+        networks:
+            - sipebri-net
+
+    stg-sipebri-nginx:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+            target: sipebri-nginx
+        image: sipebri-nginx:latest
+        container_name: stg-sipebri-nginx
+        restart: unless-stopped
+        ports:
+            # Di server di belakang proxy aaPanel: SIPEBRI_HTTP_BIND=127.0.0.1 supaya port tidak terbuka ke luar
+            - "${SIPEBRI_HTTP_BIND:-0.0.0.0}:${SIPEBRI_HTTP_PORT:-8810}:80"
+        volumes:
+            # Untuk public/storage (foto, QR) yang ditulis aplikasi
+            - sipebri-storage:/var/www/html/storage:ro
+        depends_on:
+            - stg-sipebri-app
+        networks:
+            - sipebri-net
+
+    stg-sipebri-db:
+        image: mysql:8.4
+        container_name: stg-sipebri-db
+        restart: unless-stopped
+        profiles: ["db"]
+        environment:
+            TZ: Asia/Jakarta
+            MYSQL_DATABASE: ${DB_DATABASE}
+            MYSQL_USER: ${DB_USERNAME}
+            MYSQL_PASSWORD: ${DB_PASSWORD}
+            MYSQL_ROOT_PASSWORD: ${SIPEBRI_DB_ROOT_PASSWORD:-sipebri-root}
+        command:
+            - --character-set-server=utf8mb4
+            - --collation-server=utf8mb4_unicode_ci
+            - --sql-mode=NO_ENGINE_SUBSTITUTION
+        ports:
+            - "${SIPEBRI_DB_FORWARD_PORT:-33060}:3306"
+        volumes:
+            - sipebri-db-data:/var/lib/mysql
+            - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "mysqladmin",
+                    "ping",
+                    "-h",
+                    "127.0.0.1",
+                    "-uroot",
+                    "-p${SIPEBRI_DB_ROOT_PASSWORD:-sipebri-root}",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+        networks:
+            - sipebri-net
+
+volumes:
+    sipebri-storage:
+        name: sipebri-storage
+    sipebri-db-data:
+        name: sipebri-db-data
+
+networks:
+    sipebri-net:
+        name: sipebri-net

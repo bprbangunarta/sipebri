@@ -1,4 +1,4 @@
-{{-- Tab 4. Biaya Administrasi. Variabel: $administrasi, $awalTahap, $administrasiTersimpan, $kodeRoute. Kolom lewat _kolom.blade.php. --}}
+{{-- Tab Biaya Administrasi. Variabel: $administrasi, $awalTahap, $administrasiTersimpan, $pakaiAgunan, $kodeRoute. Kolom lewat _kolom.blade.php. --}}
 <p class="kpmi-hint" style="margin-bottom: 10px;">
    @if ($administrasiTersimpan)
       <i class="fa fa-check-circle text-green"></i>
@@ -27,6 +27,13 @@
                   </div>
                @endforeach
             </div>
+
+            @if ($pakaiAgunan)
+               <p class="text-muted" style="margin: 0 0 8px; font-size: 12px;">
+                  Proses APHT dan Biaya Fiducia diisi sesuai pengikatan agunan. Biaya fiducia disimpan pada usulan kredit,
+                  sehingga Usulan Kredit (tab Memorandum) harus tersimpan lebih dulu.
+               </p>
+            @endif
 
             <button type="submit" class="btn btn-primary btn-block">SIMPAN</button>
          </div>

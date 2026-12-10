@@ -527,12 +527,23 @@ document.addEventListener('DOMContentLoaded', function () {
       tombol.disabled = lebih;
    }
 
+   // Taksasi Agunan = usulan plafond / total nilai taksasi (hanya resort yang memakai agunan; informasi saja)
+   function hitungTaksasi() {
+      var formUsulan = $('form-usulan');
+      var kolom = $('f-taksasi_agunan');
+      var total = formUsulan ? parseFloat(formUsulan.dataset.taksasi) : NaN;
+      if (!kolom) return;
+
+      kolom.value = total > 0 ? (angkaDigit($('f-usulan_plafond')) / total * 100).toFixed(2) : '';
+   }
+
    document.addEventListener('input', function (e) {
       var el = e.target;
       if (['f-usulan_plafond', 'f-jangka_waktu', 'f-suku_bunga'].indexOf(el.id) !== -1) {
          if (el.classList.contains('kpmi-uang')) formatUang(el);
          else if (el.classList.contains('kpmi-persen')) el.value = el.value.replace(',', '.').replace(/[^0-9.]/g, '');
          hitungUsulan();
+         hitungTaksasi();
          return;
       }
 
@@ -559,6 +570,7 @@ document.addEventListener('DOMContentLoaded', function () {
    document.querySelectorAll('.kpmi-uang').forEach(function (el) { if (el.value !== '') formatUang(el); });
    hitungKebutuhan();
    hitungUsulan();
+   hitungTaksasi();
 
    // ---- Kirim ke Komite ----
    function isianSekarang() {

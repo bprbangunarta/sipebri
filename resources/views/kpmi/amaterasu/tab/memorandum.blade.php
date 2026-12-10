@@ -1,4 +1,4 @@
-{{-- Tab 3. Memorandum: kebutuhan dana, usulan kredit, sandi lapbul. Variabel: $memorandum, $awalTahap, $kemampuanAngsuran, $statusMemorandum, $kebutuhanTersimpan, $memorandumTersimpan, $kodeRoute. Kolom lewat _kolom.blade.php. --}}
+{{-- Tab Memorandum: kebutuhan dana, usulan kredit, sandi lapbul. Variabel: $memorandum, $awalTahap, $kemampuanAngsuran, $statusMemorandum, $kebutuhanTersimpan, $memorandumTersimpan, $pakaiAgunan, $statusAgunan, $kodeRoute. Kolom lewat _kolom.blade.php. --}}
 @php
    $waktu = fn($m) => $m ? ($m->updated_at ?? $m->created_at)?->format('d-m-Y H:i') . ' oleh ' . $m->input_user : null;
 @endphp
@@ -47,7 +47,7 @@
       {{-- USULAN KREDIT --}}
       <div class="tab-pane" id="mm-usulan">
          <form method="POST" action="{{ route('kpmi.amaterasi.memorandum.usulan', $kodeRoute) }}" autocomplete="off"
-            id="form-usulan" data-kemampuan="{{ $kemampuanAngsuran }}">
+            id="form-usulan" data-kemampuan="{{ $kemampuanAngsuran }}" data-taksasi="{{ $pakaiAgunan ? $statusAgunan['total_taksasi'] : '' }}">
             @csrf
             @if ($memorandumTersimpan)
                <p class="kpmi-hint" style="margin: 0 0 8px;"><i class="fa fa-check-circle text-green"></i> Tersimpan {{ $waktu($memorandumTersimpan) }}.</p>
@@ -74,6 +74,17 @@
                <p class="text-muted" style="margin: 12px 0 0; font-size: 12px;">
                   Max Plafond dan Repayment Capacity dihitung dari kemampuan angsuran Rp {{ number_format($kemampuanAngsuran, 0, ',', '.') }} per bulan
                   (penghasilan dikurangi biaya hidup dan angsuran berjalan pada analisa kredit).
+               </p>
+            @endif
+            @if ($pakaiAgunan)
+               <p class="text-muted" style="margin: 4px 0 0; font-size: 12px;">
+                  Taksasi Agunan = usulan plafond dibagi total nilai taksasi
+                  @if ($statusAgunan['total_taksasi'] > 0)
+                     (Rp {{ number_format($statusAgunan['total_taksasi'], 0, ',', '.') }}).
+                  @else
+                     (belum ada agunan yang ditaksasi, lihat tab <b>Agunan</b>).
+                  @endif
+                  Hanya informasi, tidak membatasi usulan plafond.
                </p>
             @endif
             <p class="text-red" style="margin: 12px 0 0;">*Pengisian Sektor Ekonomi ada di tab <b>Sandi Lapbul</b>.</p>

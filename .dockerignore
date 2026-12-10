@@ -1,0 +1,26 @@
+.git
+.github
+.idea
+.vscode
+.fleet
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/app/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
+.env
+.env.*
+!.env.example
+docs
+*.sql
+docker-compose*.yml
+.phpunit.cache
+.phpunit.result.cache
+# open_basedir aaPanel; di container justru memblokir /var/www/html
+public/.user.ini

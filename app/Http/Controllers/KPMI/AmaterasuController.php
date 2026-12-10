@@ -38,6 +38,8 @@ class AmaterasuController extends Controller
         $penilaian       = $this->penilaian();
         $konfigurasi     = $this->konfigurasi($syaratWajib, $syaratPendukung, $penilaian);
         $angsuran        = $this->hitungAngsuran($pengajuan);
+        $pakaiAgunan     = $this->pakaiAgunan($pengajuan);
+        $agunan          = $pakaiAgunan ? $this->agunan($kode) : collect();
 
         return view('kpmi.amaterasu.show', [
             'pengajuan'       => $pengajuan,
@@ -55,10 +57,13 @@ class AmaterasuController extends Controller
             'totalWajib'      => collect($konfigurasi['syarat'])->where('wajib', true)->count() + 2, // + DSR dan stress test
             'totalBobot'      => $this->totalBobot($konfigurasi),
             'dokumen'         => $this->dokumenPendukung(),
-            'tahap'           => $this->tahapAnalisa(),
-            'memorandum'      => $this->memorandum(),
-            'administrasi'    => $this->administrasi(),
-            'awalTahap'       => $this->nilaiAwalTahap($pengajuan, $analisa, $angsuran),
+            'tahap'           => $this->tahapAnalisa($pakaiAgunan),
+            'memorandum'      => $this->memorandum($pakaiAgunan),
+            'administrasi'    => $this->administrasi($pakaiAgunan),
+            'pakaiAgunan'     => $pakaiAgunan,
+            'agunan'          => $agunan,
+            'statusAgunan'    => $this->statusAgunan($agunan),
+            'awalTahap'       => $this->nilaiAwalTahap($pengajuan, $analisa, $angsuran, $agunan),
             'kemampuanAngsuran' => $this->kemampuanAngsuran($analisa),
             'administrasiTersimpan' => $pengajuan->administrasi,
             'statusMemorandum' => $this->statusMemorandum($pengajuan),
@@ -116,7 +121,8 @@ class AmaterasuController extends Controller
 
     /**
      * Kirim ke Komite. Untuk KPMI tidak ada syarat analisa standar (collateral, sandi lapbul, administrasi);
-     * cukup analisa KPMI sudah tersimpan. Perubahan tracking sama dengan konfirmasi analisa produk lain.
+     * cukup analisa KPMI sudah tersimpan. Resort dengan agunan juga mensyaratkan agunan ada, sudah diotorisasi,
+     * dan sudah ditaksasi. Perubahan tracking sama dengan konfirmasi analisa produk lain.
      */
     public function komite(string $kode_pengajuan)
     {
@@ -133,6 +139,16 @@ class AmaterasuController extends Controller
             return redirect()
                 ->route('kpmi.amaterasi.show', $kode_pengajuan)
                 ->withErrors(['analisa' => 'Pengajuan ini sudah dikirim ke Komite.']);
+        }
+
+        if ($this->pakaiAgunan($pengajuan)) {
+            $kurang = $this->statusAgunan($this->agunan($kode))['kurang'];
+
+            if ($kurang) {
+                return redirect()
+                    ->to(route('kpmi.amaterasi.show', $kode_pengajuan) . '#tab-agunan')
+                    ->withErrors(['agunan' => 'Agunan belum lengkap: ' . implode('; ', $kurang) . '.']);
+            }
         }
 
         DB::transaction(function () use ($kode) {
@@ -261,7 +277,8 @@ class AmaterasuController extends Controller
 
     /**
      * Simpan biaya administrasi ke tabel administrasi alur lama (satu baris per pengajuan).
-     * Tanpa agunan, APHT dan fiducia selalu 0. Persen administrasi dan provisi pada pengajuan ikut disinkronkan
+     * Tanpa agunan, APHT dan fiducia selalu 0. Dengan agunan keduanya diisi analis; biaya fiducia disimpan pada
+     * memorandum (by_fiducia) seperti alur lama. Persen administrasi dan provisi pada pengajuan ikut disinkronkan
      * dari nominal dibagi plafon, sama seperti perubahan biaya pada alur lama.
      */
     public function administrasiSimpan(Request $request, string $kode_pengajuan)
@@ -276,7 +293,7 @@ class AmaterasuController extends Controller
                 ->withErrors(['administrasi' => 'Kode pengguna tidak ditemukan, biaya administrasi tidak dapat disimpan.']);
         }
 
-        $kolom = collect($this->administrasi()['biaya']);
+        $kolom = collect($this->administrasi($this->pakaiAgunan($pengajuan))['biaya']);
         $bisaDiisi = $kolom->reject(fn($f) => ! empty($f['readonly']))->pluck('name')->all();
 
         // isian rupiah dikirim dengan pemisah ribuan ("1.750.000"); ambil angkanya, kosong dianggap 0
@@ -297,10 +314,20 @@ class AmaterasuController extends Controller
             $nama
         );
 
-        // kolom baca-saja (APHT, fiducia) tidak dipercaya dari kiriman halaman
+        // kolom baca-saja (APHT, fiducia tanpa agunan) tidak dipercaya dari kiriman halaman
         $nilai = array_map('intval', $input) + ['proses_apht' => 0];
+        // biaya fiducia bukan kolom tabel administrasi; alur lama menyimpannya pada memorandum
+        $fiducia = $nilai['biaya_fiducia'] ?? 0;
+        unset($nilai['biaya_fiducia']);
 
-        DB::transaction(function () use ($kode, $nilai, $kodeUser, $pengajuan) {
+        if ($fiducia > 0 && ! $pengajuan->memorandum) {
+            return redirect()
+                ->to(route('kpmi.amaterasi.show', $kode_pengajuan) . '#tab-administrasi')
+                ->withInput()
+                ->withErrors(['administrasi' => 'Simpan usulan kredit pada tab Memorandum terlebih dahulu agar biaya fiducia dapat disimpan.']);
+        }
+
+        DB::transaction(function () use ($kode, $nilai, $fiducia, $kodeUser, $pengajuan) {
             $ada = DataAdministrasi::where('pengajuan_kode', $kode)->first();
 
             if ($ada) {
@@ -314,8 +341,8 @@ class AmaterasuController extends Controller
                 ]);
             }
 
-            // alur lama ikut menyimpan biaya fiducia pada memorandum; KPMI tanpa agunan sehingga 0
-            DataMemorandum::where('pengajuan_kode', $kode)->update(['by_fiducia' => 0]);
+            // alur lama ikut menyimpan biaya fiducia pada memorandum; KPMI tanpa agunan selalu 0
+            DataMemorandum::where('pengajuan_kode', $kode)->update(['by_fiducia' => $fiducia]);
 
             $plafon = (float) $pengajuan->plafon;
             if ($plafon > 0) {
@@ -556,14 +583,14 @@ class AmaterasuController extends Controller
 
     /**
      * Data RC untuk modal persetujuan komite (halaman daftar komite alur lama). Hanya untuk produk KPM
-     * (data_produk 15) pada resort LPK01. Alur lama mengambil "keuangan per bulan" dari data keuangan usaha yang tidak ada
+     * (data_produk 15) pada resort LPK. Alur lama mengambil "keuangan per bulan" dari data keuangan usaha yang tidak ada
      * untuk KPMI, sehingga RC kosong; di sini diganti kemampuan angsuran dari analisa kredit KPMI.
      */
     public function komiteRc(Request $request)
     {
         $pengajuan = DataPengajuan::getPengajuan((string) $request->input('field'));
 
-        if (! $pengajuan || $pengajuan->produk_kode !== 'KPM' || $pengajuan->resort_kode !== 'LPK01') {
+        if (! $pengajuan || ! DataPengajuan::pakaiAnalisaKpmi($pengajuan->produk_kode, $pengajuan->resort_kode)) {
             return response()->json(['kpmi' => false]);
         }
 
@@ -629,8 +656,14 @@ class AmaterasuController extends Controller
         ];
 
         $detail = $analisa->details()->get()->keyBy('kriteria');
+        $pakaiAgunan = $this->pakaiAgunan($pengajuan);
+        $agunan = $pakaiAgunan ? $this->agunan($pengajuan->kode_pengajuan) : collect();
 
         return [
+            'pakaiAgunan'  => $pakaiAgunan,
+            'agunan'       => $agunan,
+            'statusAgunan' => $this->statusAgunan($agunan),
+            'taksasiAgunan' => $this->taksasiAgunan((int) $pengajuan->plafon, $agunan),
             'pengajuan'   => $pengajuan,
             'analisa'     => $analisa,
             'detail'      => $detail,
@@ -645,7 +678,7 @@ class AmaterasuController extends Controller
     }
 
     /**
-     * Pengajuan dari kode terenkripsi pada URL. Hanya untuk resort LPK01 (Amaterasu).
+     * Pengajuan dari kode terenkripsi pada URL. Hanya untuk produk KPM pada resort LPK (lihat DataPengajuan::pakaiAnalisaKpmi).
      */
     private function ambilPengajuan(string $kode_pengajuan): DataPengajuan
     {
@@ -657,7 +690,7 @@ class AmaterasuController extends Controller
 
         $pengajuan = DataPengajuan::getPengajuan($kode);
 
-        if (! $pengajuan || $pengajuan->resort_kode !== 'LPK01') {
+        if (! $pengajuan || ! DataPengajuan::pakaiAnalisaKpmi($pengajuan->produk_kode, $pengajuan->resort_kode)) {
             abort(404);
         }
 
@@ -872,23 +905,108 @@ class AmaterasuController extends Controller
 
     /**
      * Tahap yang diringkas pada tab Pengajuan Komite, berurutan seperti tab pada halaman.
+     * Tab Agunan hanya untuk resort yang memakai agunan.
      */
-    private function tahapAnalisa(): array
+    private function tahapAnalisa(bool $pakaiAgunan = false): array
     {
-        return [
+        return array_values(array_filter([
             ['id' => 'tab-analisa', 'nama' => 'Analisa Kredit'],
             ['id' => 'tab-dokumen', 'nama' => 'Analisa Dokumen'],
+            $pakaiAgunan ? ['id' => 'tab-agunan', 'nama' => 'Agunan'] : null,
             ['id' => 'tab-memorandum', 'nama' => 'Memorandum'],
             ['id' => 'tab-administrasi', 'nama' => 'Biaya Administrasi'],
+        ]));
+    }
+
+    /** Resort selain yang terdaftar tanpa agunan (LPK01) memakai agunan. */
+    private function pakaiAgunan(DataPengajuan $pengajuan): bool
+    {
+        return ! DataPengajuan::tanpaAgunan($pengajuan->resort_kode);
+    }
+
+    /**
+     * Agunan pengajuan dari data jaminan alur lama, diinput pada pendaftaran dan ditaksasi analis
+     * lewat halaman taksasi alur lama (kendaraan, tanah, lainnya).
+     */
+    private function agunan(string $kode)
+    {
+        return DB::table('data_jaminan')
+            ->leftJoin('data_jenis_agunan', 'data_jaminan.jenis_agunan_kode', '=', 'data_jenis_agunan.kode')
+            ->leftJoin('data_jenis_dokumen', 'data_jaminan.jenis_dokumen_kode', '=', 'data_jenis_dokumen.kode')
+            ->where('data_jaminan.pengajuan_kode', $kode)
+            ->orderBy('data_jaminan.id')
+            ->get([
+                'data_jaminan.id', 'data_jaminan.jenis_jaminan', 'data_jenis_agunan.jenis_agunan',
+                'data_jenis_dokumen.jenis_dokumen', 'data_jaminan.no_dokumen', 'data_jaminan.atas_nama',
+                'data_jaminan.lokasi', 'data_jaminan.catatan', 'data_jaminan.nilai_pasar',
+                'data_jaminan.nilai_taksasi', 'data_jaminan.otorisasi',
+            ]);
+    }
+
+    /** Route halaman taksasi alur lama sesuai jenis jaminan. */
+    public static function routeTaksasi(?string $jenisJaminan): string
+    {
+        return match ($jenisJaminan) {
+            'Tanah'     => 'taksasi.tanah',
+            'Kendaraan' => 'taksasi.kendaraan',
+            default     => 'taksasi.lain',
+        };
+    }
+
+    /** Kelengkapan agunan untuk syarat kirim ke Komite: ada, sudah diotorisasi, dan sudah ditaksasi. */
+    private function statusAgunan($agunan): array
+    {
+        $belumOtorisasi = $agunan->filter(fn($a) => $a->otorisasi !== 'A')->count();
+        $belumTaksasi = $agunan->filter(fn($a) => (int) $a->nilai_taksasi <= 0)->count();
+
+        $kurang = [];
+        if ($agunan->isEmpty()) {
+            $kurang[] = 'belum ada agunan pada data pengajuan';
+        }
+        if ($belumOtorisasi > 0) {
+            $kurang[] = $belumOtorisasi . ' agunan belum diotorisasi';
+        }
+        if ($belumTaksasi > 0) {
+            $kurang[] = $belumTaksasi . ' agunan belum ditaksasi';
+        }
+
+        return [
+            'jumlah'          => $agunan->count(),
+            'belum_otorisasi' => $belumOtorisasi,
+            'belum_taksasi'   => $belumTaksasi,
+            'total_pasar'     => (int) $agunan->sum(fn($a) => (int) $a->nilai_pasar),
+            'total_taksasi'   => (int) $agunan->sum(fn($a) => (int) $a->nilai_taksasi),
+            'kurang'          => $kurang,
         ];
+    }
+
+    /** Taksasi agunan (persen) seperti alur lama: plafon dibagi total nilai taksasi. Null bila belum ada taksasi. */
+    private function taksasiAgunan(int $plafon, $agunan): ?string
+    {
+        $total = (int) $agunan->sum(fn($a) => (int) $a->nilai_taksasi);
+
+        return $total > 0 ? number_format($plafon / $total * 100, 2, '.', '') : null;
     }
 
     /**
      * Kolom tahap 3 (Memorandum). Pilihan sandi lapbul diambil dari tabel sandi bank Indonesia pada sistem lama.
+     * Taksasi agunan hanya untuk resort yang memakai agunan, sebagai informasi (tidak membatasi plafond).
      * tipe: rupiah, persen, angka, teks, area, select.
      */
-    private function memorandum(): array
+    private function memorandum(bool $pakaiAgunan = false): array
     {
+        $plafon = [
+            ['name' => 'kebutuhan_dana', 'label' => 'Kebutuhan Dana', 'tipe' => 'rupiah', 'readonly' => true],
+            ['name' => 'max_plafond', 'label' => 'Max Plafond', 'tipe' => 'rupiah', 'readonly' => true],
+            ['name' => 'usulan_plafond', 'label' => 'Usulan Plafond', 'tipe' => 'rupiah'],
+            ['name' => 'jangka_waktu', 'label' => 'Jangka Waktu', 'tipe' => 'angka', 'satuan' => 'bulan'],
+            ['name' => 'repayment_capacity', 'label' => 'Repayment Capacity', 'tipe' => 'persen', 'readonly' => true],
+        ];
+
+        if ($pakaiAgunan) {
+            $plafon[] = ['name' => 'taksasi_agunan', 'label' => 'Taksasi Agunan', 'tipe' => 'persen', 'readonly' => true];
+        }
+
         return [
             'kebutuhan' => [
                 ['name' => 'modal_kerja', 'label' => 'Modal Kerja'],
@@ -898,13 +1016,7 @@ class AmaterasuController extends Controller
                 ['name' => 'take_over', 'label' => 'Take Over'],
             ],
             'usulan' => [
-                'Plafon dan jangka waktu' => [
-                    ['name' => 'kebutuhan_dana', 'label' => 'Kebutuhan Dana', 'tipe' => 'rupiah', 'readonly' => true],
-                    ['name' => 'max_plafond', 'label' => 'Max Plafond', 'tipe' => 'rupiah', 'readonly' => true],
-                    ['name' => 'usulan_plafond', 'label' => 'Usulan Plafond', 'tipe' => 'rupiah'],
-                    ['name' => 'jangka_waktu', 'label' => 'Jangka Waktu', 'tipe' => 'angka', 'satuan' => 'bulan'],
-                    ['name' => 'repayment_capacity', 'label' => 'Repayment Capacity', 'tipe' => 'persen', 'readonly' => true],
-                ],
+                'Plafon dan jangka waktu' => $plafon,
                 'Bunga dan biaya' => [
                     ['name' => 'suku_bunga', 'label' => 'S.Bunga', 'tipe' => 'persen'],
                     ['name' => 'biaya_admin', 'label' => 'Biaya Admin', 'tipe' => 'persen', 'kelas' => 'kpmi-desimal2'],
@@ -964,8 +1076,9 @@ class AmaterasuController extends Controller
 
     /**
      * Kolom tahap 4 (Biaya Administrasi). Nama kolom mengikuti tabel administrasi pada alur lama.
+     * APHT dan fiducia hanya bisa diisi pada resort yang memakai agunan.
      */
-    private function administrasi(): array
+    private function administrasi(bool $pakaiAgunan = false): array
     {
         return [
             'biaya' => [
@@ -983,8 +1096,8 @@ class AmaterasuController extends Controller
                 ['name' => 'pajak_stnk', 'label' => 'Pajak STNK'],
                 ['name' => 'asuransi_jiwa_tetap1', 'label' => 'Asr. Jiwa Tetap 1'],
                 ['name' => 'asuransi_jiwa_tetap2', 'label' => 'Asr. Jiwa Tetap 2'],
-                ['name' => 'proses_apht', 'label' => 'Proses APHT', 'readonly' => true],
-                ['name' => 'biaya_fiducia', 'label' => 'Biaya Fiducia', 'readonly' => true],
+                ['name' => 'proses_apht', 'label' => 'Proses APHT', 'readonly' => ! $pakaiAgunan],
+                ['name' => 'biaya_fiducia', 'label' => 'Biaya Fiducia', 'readonly' => ! $pakaiAgunan],
             ],
         ];
     }
@@ -993,7 +1106,7 @@ class AmaterasuController extends Controller
      * Nilai awal kolom tahap 3 dan 4 dari data pengajuan. Biaya administrasi dan provisi dihitung
      * dari plafon x persen, mengikuti pola contoh layar sistem lama (40 juta: 2,5% = 1.000.000; 1% = 400.000).
      */
-    private function nilaiAwalTahap(DataPengajuan $pengajuan, ?DataAnalisa $analisa, int $angsuran): array
+    private function nilaiAwalTahap(DataPengajuan $pengajuan, ?DataAnalisa $analisa, int $angsuran, $agunan): array
     {
         $plafon = (float) $pengajuan->plafon;
 
@@ -1037,11 +1150,12 @@ class AmaterasuController extends Controller
         }
 
         // usulan kredit dan sandi lapbul yang sudah disimpan
-        $awal['pengikatan'] = '1';
+        $awal['pengikatan'] = $this->pengikatanAwal($agunan);
         if ($pengajuan->memorandum) {
             $memo = $pengajuan->memorandum;
             $awal['usulan_plafond'] = (int) $memo->usulan_plafond;
-            $awal['pengikatan'] = (string) ($memo->pengikatan ?: '1');
+            $awal['pengikatan'] = (string) ($memo->pengikatan ?: $awal['pengikatan']);
+            $awal['biaya_fiducia'] = (int) $memo->by_fiducia;
             foreach (['sebelum_realisasi', 'syarat_tambahan', 'syarat_lainnya'] as $nama) {
                 $awal[$nama] = (string) $memo->{$nama};
             }
@@ -1050,7 +1164,26 @@ class AmaterasuController extends Controller
             }
         }
 
+        $awal['taksasi_agunan'] = $this->taksasiAgunan((int) $awal['usulan_plafond'], $agunan);
+
         return $awal;
+    }
+
+    /**
+     * Pengikatan awal selama usulan belum disimpan, dari jenis agunan: tanah APHT, kendaraan fiducia,
+     * keduanya APHT dan fiducia; tanpa keduanya tanpa pengikatan.
+     */
+    private function pengikatanAwal($agunan): string
+    {
+        $tanah = $agunan->contains('jenis_jaminan', 'Tanah');
+        $kendaraan = $agunan->contains('jenis_jaminan', 'Kendaraan');
+
+        return match (true) {
+            $tanah && $kendaraan => '4',
+            $tanah               => '2',
+            $kendaraan           => '3',
+            default              => '1',
+        };
     }
 
     /**
@@ -1119,7 +1252,7 @@ class AmaterasuController extends Controller
             'maks_mb' => 5,
             'daftar' => [
                 ['name' => 'ktp', 'label' => 'KTP'],
-                ['name' => 'surat_rekomendasi', 'label' => 'Surat Rekomendasi Amaterasu'],
+                ['name' => 'surat_rekomendasi', 'label' => 'Surat Rekomendasi LPK'],
                 ['name' => 'hasil_mcu', 'label' => 'Hasil MCU'],
                 ['name' => 'parameter_scoring_lendana', 'label' => 'Dokumen parameter scoring Lendana'],
                 ['name' => 'hasil_slik', 'label' => 'Hasil SLIK (CLIK)'],

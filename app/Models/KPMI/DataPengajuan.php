@@ -9,6 +9,24 @@ class DataPengajuan extends Model
     protected $table   = 'data_pengajuan';
     protected $guarded = ['id'];
 
+    /** Resort LPK yang kreditnya tanpa agunan; resort LPK lain memakai agunan. */
+    public const RESORT_TANPA_AGUNAN = ['LPK01'];
+
+    /**
+     * Analisa kredit KPMI (scoring) dipakai produk KPM yang terdaftar pada resort LPK.
+     * KPM tanpa resort tetap memakai alur analisa lama.
+     */
+    public static function pakaiAnalisaKpmi(?string $produk, ?string $resort): bool
+    {
+        return $produk === 'KPM' && trim((string) $resort) !== '';
+    }
+
+    /** Resort tanpa agunan memakai cetak notifikasi dan perjanjian kredit khusus KPMI. */
+    public static function tanpaAgunan(?string $resort): bool
+    {
+        return in_array(trim((string) $resort), self::RESORT_TANPA_AGUNAN, true);
+    }
+
     static function getPengajuan(string $kode_pengajuan)
     {
         return self::with('nasabah', 'produk', 'resort', 'pendamping')

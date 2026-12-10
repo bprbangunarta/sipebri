@@ -1,6 +1,6 @@
 {{-- Isi halaman "Analisa Kredit KPMI" pada cetak analisa kredit alur lama (cetak-analisa.blade.php).
      Variabel dari AmaterasuController::dataCetakAnalisa: $pengajuan, $analisa, $detail, $kelompok, $label, $aturan,
-     $gateMinimal, $totalBobot, $belumTerpenuhi. --}}
+     $gateMinimal, $totalBobot, $belumTerpenuhi, $pakaiAgunan, $agunan, $statusAgunan, $taksasiAgunan. --}}
 @php
    $rp = fn($n) => ($n < 0 ? '-Rp. ' : 'Rp. ') . number_format(abs($n), 0, ',', '.');
    $des = fn($n, $d = 1) => number_format($n, $d, ',', '.');
@@ -147,3 +147,34 @@
    </tr>
 </table>
 <div class="ak-kecil">Analisa disimpan {{ $analisa->updated_at->format('d-m-Y H:i') }}.</div>
+
+@if ($pakaiAgunan)
+   <div class="ak-judul">E. Agunan</div>
+   <table class="ak">
+      <tr>
+         <th width="5%">No</th>
+         <th>Agunan</th>
+         <th width="16%">Nilai Pasar</th>
+         <th width="16%">Nilai Taksasi</th>
+         <th width="10%">Otorisasi</th>
+      </tr>
+      @forelse ($agunan as $a)
+         <tr>
+            <td class="c">{{ $loop->iteration }}</td>
+            <td>{{ $a->catatan ?: trim($a->jenis_jaminan . ' ' . $a->no_dokumen . ' ' . $a->atas_nama) }}</td>
+            <td class="r">{{ $rp((int) $a->nilai_pasar) }}</td>
+            <td class="r">{{ $rp((int) $a->nilai_taksasi) }}</td>
+            <td class="c">{{ $a->otorisasi === 'A' ? 'Sudah' : 'Belum' }}</td>
+         </tr>
+      @empty
+         <tr><td colspan="5" class="c">Belum ada agunan.</td></tr>
+      @endforelse
+      <tr class="tot">
+         <td colspan="2">Total &middot; Taksasi Agunan (plafon / total taksasi): {{ $taksasiAgunan !== null ? $des($taksasiAgunan, 2) . '%' : '-' }}</td>
+         <td class="r">{{ $rp($statusAgunan['total_pasar']) }}</td>
+         <td class="r">{{ $rp($statusAgunan['total_taksasi']) }}</td>
+         <td></td>
+      </tr>
+   </table>
+   <div class="ak-kecil">Agunan hanya informasi dan tidak memengaruhi skor, syarat wajib, maupun rekomendasi.</div>
+@endif
