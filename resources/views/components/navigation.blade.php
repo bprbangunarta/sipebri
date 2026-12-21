@@ -272,7 +272,7 @@
             </li> --}}
 
             <li class="{{ request()->is('monitoring*') ? 'active' : '' }}">
-                <a @if (Auth::user()->hasRole(['Kasi Analis', 'Administrator', 'Kabag Analis', 'Direksi', 'Direktur Bisnis'])) href="{{ route('monitoring.index') }}" @endif
+                <a @if (Auth::user()->hasRole(['Kasi Analis', 'Administrator', 'Kabag Analis', 'Direksi', 'Direktur Bisnis', 'Kabag Audit Internal', 'Staff Audit Internal'])) href="{{ route('monitoring.index') }}" @endif
                     title="Monitoring Petugas">
                     <i class="fa fa-filter" aria-hidden="true"></i>
                     Monitoring Staff
