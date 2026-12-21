@@ -625,7 +625,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/komite/pengembalian/berkas', 'pengembalian_berkas')->name('komite.pengembalian.berkas');
             Route::get('/komite/update/pengembalian/berkas', 'update_pengembalian_berkas')->name('komite.udpate.pengembalian.berkas');
 
-            Route::group(['middleware' => ['role:Staff Analis|Kasi Analis|Kabag Analis|Direktur Bisnis|Direksi|Kabag Audit Internal|Staff Audit Internal']], function () {
+            Route::group(['middleware' => ['role:Staff Analis|Kasi Analis|Kabag Analis|Direktur Bisnis|Direksi|Kabag Audit Internal|Staff Audit Internal|Super Admin']], function () {
                 Route::get('/komite/kredit/survei/analisa', 'survei_analisa')->name('survei.analisa');
             });
         });
